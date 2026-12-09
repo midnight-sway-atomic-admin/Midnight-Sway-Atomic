@@ -72,23 +72,17 @@ menupopup > *,
   transition: var(--uc-hover-transition) !important;
 }
 
-/* XX Gives the Switch to Tab label and secondary button explicit foreground colours without transitions */
+/* XX Gives the Switch to Tab label and secondary button explicit foreground colours and the shared hover fade */
 #urlbar .urlbarView-row[type="switchtab"] .urlbarView-action,
 #urlbar .urlbarView-action-btn[data-action="tabswitch"] {
   color: var(--uc-color-fg) !important;
-  transition: none !important;
+  transition: color var(--uc-hover-fade) !important;
 }
 
 /* XX Sets the selected and hovered Switch to Tab foreground colour */
 #urlbar .urlbarView-row[type="switchtab"]:is(:hover, [selected]) .urlbarView-action,
 #urlbar .urlbarView-row[type="switchtab"]:is(:hover, [selected]) .urlbarView-action-btn[data-action="tabswitch"] {
   color: var(--uc-color-fg-hover) !important;
-}
-
-/* XX Makes Switch to Tab text black when its result row is hovered */
-#urlbar .urlbarView-row[type="switchtab"]:hover .urlbarView-action,
-#urlbar .urlbarView-row[type="switchtab"]:hover .urlbarView-action-btn[data-action="tabswitch"] {
-  color: #000000 !important;
 }
 
 /* X Modern buttons paint inside their shadow parts. The tab audio icon's SVG
@@ -152,6 +146,22 @@ menupopup > *,
   background-color: var(--uc-color-bg) !important;
 }
 
+/* Nova draws the chrome/content separator on ordinary browser containers,
+   not just the toolbox. Remove it without affecting split-view focus borders. */
+#tabbrowser-tabpanels > :not(.split-view-panel) .browserContainer {
+  border-block-start: none !important;
+  border-inline: none !important;
+  border-start-start-radius: 0 !important;
+  border-start-end-radius: 0 !important;
+}
+
+/* Sidebar view transitions paint their own temporary separator. Preserve
+   their geometry, but make that separator match the existing chrome. */
+:root::view-transition-image-pair(tabbrowser-tabbox) {
+  border-color: var(--uc-color-bg) !important;
+  border-radius: 0 !important;
+}
+
 /*==============================================================================
   URL BAR
 ==============================================================================*/
@@ -162,6 +172,21 @@ menupopup > *,
 #urlbar {
   color: var(--uc-color-fg) !important;
   --link-color: var(--uc-color-fg-hover) !important;
+  /* Nova has a second outline on the input container when results open.
+     Use the original compact, square-cornered field and dropdown instead. */
+  --urlbar-background-border-focused: var(--urlbar-input-container-border-width) solid var(--uc-color-border-muted) !important;
+  --urlbar-background-outline-focused: none !important;
+  --urlbar-input-container-outline-open: none !important;
+  --urlbar-input-container-outline-open-focused: none !important;
+  --urlbar-border-radius: 3px !important;
+  --urlbarview-border-radius: 3px !important;
+  --urlbar-background-border-radius: 3px !important;
+  --urlbar-background-border-top-radius-open: 3px !important;
+  --urlbar-background-overhang-open: 0px !important;
+  --urlbarview-joint-background-outset-inline: var(--urlbarview-margin-inline) !important;
+  --urlbarview-joint-background-outset-block: var(--urlbarview-margin-block) !important;
+  --urlbar-background-box-shadow-open: none !important;
+  --toolbar-field-text-color-focus: var(--uc-color-fg) !important;
 }
 
 /* XX Sets the URL-field caret color */
@@ -184,6 +209,8 @@ menupopup > *,
 /* XX Removes a gap between the URL bar and the URL dropdown */
 #urlbar[popover-open] > .urlbar-background {
   margin-block-end: 0 !important;
+  border-end-start-radius: 0 !important;
+  border-end-end-radius: 0 !important;
 }
 
 /* XX Keeps the URL box complete when search-mode results are hidden */
@@ -191,18 +218,38 @@ menupopup > *,
   inset: 0 !important;
   margin-block-end: var(--uc-urlbar-box-vertical-margin) !important;
   clip-path: none !important;
+  border-radius: 3px !important;
 }
 
 /* XX Modifies the focus state of the URL-bar background layer */
-#urlbar:focus-within > .urlbar-background {
+#urlbar:is([focused], :focus-within) > .urlbar-background,
+#urlbar[popover-open] > .urlbar-background {
   background-color: var(--uc-color-surface) !important;
   outline: none !important;
+}
+
+/* Remove the independent Nova focus ring, retaining the themed outer border. */
+#urlbar[popover-open] > .urlbar-input-container {
+  outline: none !important;
+  border-radius: 3px !important;
+}
+
+/* Keep the focused address text slate blue; selection retains its own colours. */
+#urlbar:is([focused], :focus-within) #urlbar-input {
+  color: var(--uc-color-fg) !important;
+}
+
+#urlbar-input::selection {
+  background-color: var(--uc-color-fg) !important;
+  color: var(--uc-color-bg) !important;
 }
 
 /* XX Controls the color of the background of the dropdown menu and its border */
 #urlbar > .urlbarView > .urlbarView-background {
   background-color: var(--uc-color-surface) !important;
   border-color: var(--uc-color-border-muted) !important;
+  border-radius: 0 0 3px 3px !important;
+  box-shadow: none !important;
 }
 
 /* XX Sets color and dimensions for the shortcut pill inside the URL bar */
@@ -277,6 +324,11 @@ menupopup > *,
 
 /* Results popup */
 
+/* Adds breathing room below the final result, outside the scrolling list. */
+#urlbar:not([noresults]) > .urlbarView {
+  padding-block-end: 10px !important;
+}
+
 /* XX URL-bar suggestion popup: hides every descendant image, type badge, and row button inside result rows */
 .urlbarView-row :is(img, .urlbarView-type-icon, .urlbarView-button) {
   display: none !important;
@@ -286,6 +338,22 @@ menupopup > *,
 .urlbarView-row {
   --urlbarview-second-line-indent: 0px !important;
   --urlbarView-second-line-indent: 0px !important;
+}
+
+/* Nova: inset ordinary suggestion text and reduce the space between results.
+   Keep title/URL wrapping and native selection behaviour; leave special cards alone.
+   Recompute the inner height here because the upstream derived token is set on :root. */
+#urlbar .urlbarView-row:not([type="tip"], [type="dynamic"], [type="rich-search"], [top-pick-type]) {
+  --urlbarview-row-padding-inline: 12px !important;
+  --urlbarview-row-padding-block: 5px !important;
+  --urlbarview-row-min-height: 40px !important;
+  --urlbarview-row-inner-min-height: calc(var(--urlbarview-row-min-height) - 2 * var(--urlbarview-row-padding-block)) !important;
+  --urlbarview-row-gutter: 0px !important;
+}
+
+/* Give the two lines of each ordinary result a compact, consistent rhythm. */
+#urlbar .urlbarView-row:not([type="tip"], [type="dynamic"], [type="rich-search"], [top-pick-type]) .urlbarView-row-body {
+  line-height: 16px !important;
 }
 
 /* XX Sets colors for URL-bar result selection and hover */
@@ -730,9 +798,14 @@ panelview {
   margin: 0 !important;
 }
 
-/* XX Sets sidebar background color */
+/* Sidebar surface: Nova adds its own top and side borders and rounded corners.
+   Remove these while retaining the existing bookmarks panel dimensions. */
 #sidebar-box {
   background-color: var(--uc-color-bg) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  --sidebar-box-start-start-radius: 0px !important;
+  --sidebar-box-start-end-radius: 0px !important;
 }
 
 /* Bookmarks tree and search field. Legacy ::-moz-tree-* hover painting does not
@@ -883,6 +956,12 @@ panelview {
 #editBMPanel_foldersExpander {
   background-color: var(--uc-color-light-control) !important;
   color: var(--uc-color-surface) !important;
+}
+
+/* Keep the Cancel/Remove button pill-shaped in every state, matching Nova's Save button. */
+#editBookmarkPanelRemoveButton,
+#editBookmarkPanelRemoveButton::part(button) {
+  border-radius: 9999px !important;
 }
 
 /* XX Hover state. Linked to prior codeblock */
