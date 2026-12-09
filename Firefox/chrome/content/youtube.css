@@ -168,7 +168,7 @@
 
   #masthead, /* X Hides YouTube's masthead site-wide, including the top search box and masthead panel */
 
-  .yt-spec-touch-feedback-shape__hover-effect, .ytSpecTouchFeedbackShapeHoverEffect, /* X The first hides the frontpage thumbnail background color on hover; the second is likely a guard for this effect elsewhere */
+  :is(.yt-spec-touch-feedback-shape__hover-effect, .ytSpecTouchFeedbackShapeHoverEffect):not(ytd-browse[page-subtype="home"] ytd-rich-item-renderer yt-touch-feedback-shape:is(.yt-spec-touch-feedback-shape--thumbnail-size-large, .ytSpecTouchFeedbackShapeThumbnailSizeLarge) *), /* X Hide decorative hover fill except inside the full-card feedback element styled below. */
 
   ytd-watch-flexy #chat-container, ytd-watch-flexy ytd-live-chat-frame, /* XX Hides the watch-page live/upcoming chat container and frame without matching unrelated chat-prefixed IDs */
 
@@ -254,6 +254,7 @@
 
   /* X Suppresses hover playback/preview surfaces globally because YouTube can mount the preview player outside the active browse subtree */
   ytd-video-preview,
+  video-preview-container, /* Current homepage inline-preview container. */
   ytd-moving-thumbnail-renderer,
   #preview,
   #inline-preview-player,
@@ -835,13 +836,26 @@
     box-shadow: none !important;
   }
 
-  /* X Suppresses the full-card feedback layer across both class generations. */
+  /* Keep the decorative feedback layer invisible and out of pointer hit-testing.
+     Opacity alone does not stop an invisible layer from intercepting clicks. */
   ytd-browse[page-subtype="home"] ytd-rich-item-renderer
   yt-touch-feedback-shape:is(
     .yt-spec-touch-feedback-shape--thumbnail-size-large,
     .ytSpecTouchFeedbackShapeThumbnailSizeLarge
   ) {
-    display: none !important;
+    opacity: 0 !important;
+    &, & * { pointer-events: none !important; }
+  }
+
+  /* Keep actual video links hit-testable; do not replace them with artificial
+     overlays or interfere with menu buttons and other native controls. */
+  ytd-browse[page-subtype="home"] :is(ytd-rich-item-renderer, yt-lockup-view-model)
+  a[href]:is(#thumbnail, #video-title, #video-title-link,
+    .ytLockupViewModelContentImage, .yt-lockup-view-model__content-image,
+    .ytLockupMetadataViewModelTitle, .yt-lockup-metadata-view-model__title,
+    .yt-lockup-metadata-view-model-wiz__title) {
+    pointer-events: auto !important;
+    cursor: pointer !important;
   }
 
   /* X Clears the hover fill on Undo and Tell us why in removed-video cards. */
@@ -1567,8 +1581,38 @@
      Cross-page cards and interaction states
      -------------------------------------------------------------------------- */
 
-  /* X Card-title hover color on home, channel, search, and Shorts pages */
-  :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="channels"], ytd-search, ytd-shorts)
+  /* Home video titles: follow the hovered card, including its thumbnail.
+     Exclude only actual hovered menu buttons, not entire menu wrappers. */
+  ytd-browse[page-subtype="home"]
+  :is(ytd-rich-item-renderer, yt-lockup-view-model) {
+    :is(.yt-lockup-metadata-view-model__title, .ytLockupMetadataViewModelTitle,
+        .yt-lockup-metadata-view-model-wiz__title, #video-title, #video-title-link,
+        h3:has(a[href^="/watch?"])) {
+      &, & * {
+        color: var(--ytc-accent) !important;
+        -webkit-text-fill-color: var(--ytc-accent) !important;
+        transition: var(--ytc-hover-transition) !important;
+      }
+    }
+
+    &:hover:not(:has(:is(ytd-menu-renderer, yt-lockup-menu-button-view-model,
+        .ytLockupMenuButtonViewModelHost, .ytLockupMetadataViewModelMenuButton,
+        .yt-lockup-metadata-view-model__menu-button)
+        :is(button, [role="button"], tp-yt-paper-icon-button):hover,
+        button:is(.ytLockupMetadataViewModelMenuButton,
+                  .yt-lockup-metadata-view-model__menu-button):hover))
+    :is(.yt-lockup-metadata-view-model__title, .ytLockupMetadataViewModelTitle,
+        .yt-lockup-metadata-view-model-wiz__title, #video-title, #video-title-link,
+        h3:has(a[href^="/watch?"])) {
+      &, & * {
+        color: var(--ytc-player-text) !important;
+        -webkit-text-fill-color: var(--ytc-player-text) !important;
+      }
+    }
+  }
+
+  /* X Card-title hover color on channel, search, and Shorts pages */
+  :is(ytd-browse[page-subtype="channels"], ytd-search, ytd-shorts)
   :is(yt-lockup-view-model, ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer,
       ytd-playlist-renderer, ytd-channel-renderer, ytd-reel-item-renderer, ytd-reel-video-renderer,
       yt-shorts-lockup-view-model, ytm-shorts-lockup-view-model, .ytShortsLockupViewModelHost
@@ -1633,7 +1677,7 @@
   /* X Frontpage three-dot menu-button hover; complements the :not(:has(...)) exclusion above */
   ytd-browse[page-subtype="home"]
   :is(ytd-menu-renderer, .ytLockupMetadataViewModelMenuButton, yt-lockup-menu-button-view-model,
-      .ytLockupMenuButtonViewModelHost, button-view-model) {
+      .ytLockupMenuButtonViewModelHost) {
     &, & * { transition: var(--ytc-hover-transition) !important; }
     &:hover {
       &, & * { color: var(--ytc-player-text) !important; }
@@ -1659,9 +1703,11 @@
     }
   }
 
-/* Hide the startup player while preserving its layout. */
+/* Hide the startup player while preserving its layout and prevent the
+   invisible placeholder from intercepting pointer events. */
 body > #player.skeleton {
   opacity: 0 !important;
+  &, & * { pointer-events: none !important; }
 }
 
   /* Front-page video title size */
