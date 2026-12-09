@@ -93,6 +93,8 @@ The default layout is **60 cells (12×5)**.
 
 In `youtube.css` you have the option at the top of the file to select either circle or arrow replacements for YouTube's thumbs-up-down buttons; arrows are the default.
 
+Disable **Inline playback** in [YouTube's playback settings](https://www.youtube.com/account_playback) to prevent hover previews from interfering with front-page video-card highlighting and clicking.
+
 ### Recommended extensions
 
 Install:
@@ -141,7 +143,7 @@ Other useful shortcut URLs:
 https://www.merriam-webster.com/dictionary/%s
 ```
 "wk":
-```text 
+```text
 https://en.wikipedia.org/w/index.php?search=%s
 ```
 "go":
