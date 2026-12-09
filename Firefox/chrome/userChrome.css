@@ -51,8 +51,8 @@
   HOVER TRANSITIONS
 ==============================================================================*/
 
-/* X Base-state transitions fade in both directions; tab-label transitions are
-   separate from the tab's existing opacity transition and native tab movement */
+/* X Base-state transitions fade in both directions; tab-label color transitions
+   leave Firefox's native tab movement transitions intact */
 .urlbarView-row,
 .tab-label,
 #trust-icon,
@@ -391,20 +391,19 @@ menupopup > *,
   margin-bottom: 0 !important;
 }
 
-/* XX Sets selected tab-text color */
-.tabbrowser-tab:is([visuallyselected], [multiselected]) .tab-label {
+/* XX Sets inactive tab text directly, bypassing Firefox's .tab-content colour */
+.tabbrowser-tab .tab-label {
+  color: var(--uc-color-faded) !important;
+}
+
+/* XX Sets selected and multiselected tab-text color */
+.tabbrowser-tab:is([selected], [visuallyselected], [multiselected]) .tab-label {
   color: var(--uc-color-fg) !important;
 }
 
-/* XX Sets tab-text hover color */
+/* XX Sets hovered tab-text color, including selected tabs */
 .tabbrowser-tab:hover .tab-label {
   color: var(--uc-color-fg-hover) !important;
-}
-
-/* XX Sets inactive-tab colour and restricts transitions to opacity while this selector matches */
-.tabbrowser-tab:not([visuallyselected]):not([multiselected]):not(:hover) {
-  color: var(--uc-color-faded) !important;
-  transition: opacity .5s !important;
 }
 
 /* X Gives the tab tooltip compact, uniform padding and a content-based width */
