@@ -407,6 +407,22 @@ menupopup > *,
   transition: opacity .5s !important;
 }
 
+/* X Gives the tab tooltip compact, uniform padding and a content-based width */
+#tab-preview-panel {
+  --panel-padding: 5px !important;
+  --panel-width: auto !important;
+}
+
+#tab-preview-panel .tab-preview-content-main {
+  padding: 0 !important;
+}
+
+#tab-preview-panel .tab-preview-text-container {
+  margin: 0 !important;
+  max-inline-size: 268px !important;
+}
+
+
 /* XX Hides tab tooltip URL */
 #tab-preview-panel .tab-preview-uri {
   display: none !important;
